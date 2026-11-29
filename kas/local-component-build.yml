@@ -1,0 +1,12 @@
+header:
+  version: 17
+
+local_conf_header:
+  local-component-build: |
+    BB_NUMBER_THREADS = "2"
+    PARALLEL_MAKE = "-j 6"
+    # Chromium compile+link is memory hungry.
+    PARALLEL_MAKE:pn-chromium-ozone-wayland = "-j 6"
+    # clang-native links several multi-GB LLVM/clang libraries; linking them
+    # in parallel runs out of RAM. Link one at a time.
+    EXTRA_OECMAKE:append:pn-clang-native = " -DLLVM_PARALLEL_LINK_JOBS=1"
