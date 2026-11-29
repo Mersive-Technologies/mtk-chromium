@@ -57,3 +57,12 @@ Release tarball will be available as `tar.gz` archive in top-level workspice dir
 * upload chromium tar.gz package
 * Fill brief description
 * Once new release is integrated with yocto-phoenix prepare an PR to "develop" branch.
+
+# Component build (development)
+
+Chromium split into replaceable shared libraries for fast iteration on the pod:
+
+```sh
+    kas-container --ssh-dir ${HOME}/.ssh build kas/chromium.yml:kas/component-build.yml
+```
+

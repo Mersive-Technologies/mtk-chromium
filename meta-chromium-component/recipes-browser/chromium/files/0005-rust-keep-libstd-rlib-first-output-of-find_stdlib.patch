@@ -1,0 +1,35 @@
+From: Chromium component build <noreply@localhost>
+Subject: [PATCH] rust: keep libstd.rlib the first output of find_stdlib
+
+meta-browser's 0009-Adjust-the-Rust-build-to-our-needs.patch adds
+target.json as the *first* output of the find_stdlib action, while the
+action's depfile names stdlib_files[0] (libstd.rlib) as its target. Ninja
+requires a depfile to mention the edge's first output, otherwise it
+considers the edge dirty on every run ("expected depfile ... to mention
+.../target.json, got .../libstd.rlib"). Each ninja invocation then re-runs
+the stdlib copy, every Rust crate and ~480 shared-library links, so no
+incremental build is ever a no-op. List target.json last instead.
+
+Upstream-Status: Inappropriate [fixes meta-browser patch 0009]
+---
+--- a/build/rust/std/BUILD.gn	2026-11-25 12:52:55.650473148 +0100
++++ b/build/rust/std/BUILD.gn	2026-11-25 12:52:55.666473290 +0100
+@@ -295,13 +295,17 @@
+         rust_abi_target,
+       ]
+ 
+-      outputs = [ "$target_out_dir/target.json" ]
++      # libstd.rlib must stay the first output: it is the --depfile-target,
++      # and ninja treats the action as always dirty when the depfile does
++      # not mention the first output.
++      outputs = []
+       foreach(lib, all_stdlibs_to_copy) {
+         outputs += [ "$target_out_dir/lib/lib$lib.rlib" ]
+       }
+       foreach(lib, extra_sysroot_libs) {
+         outputs += [ "$target_out_dir/lib/$lib" ]
+       }
++      outputs += [ "$target_out_dir/target.json" ]
+ 
+       visibility = [ ":*" ]
+     }

@@ -1,0 +1,6 @@
+header:
+  version: 17
+
+repos:
+  meta-chromium-component:
+    path: meta-chromium-component
